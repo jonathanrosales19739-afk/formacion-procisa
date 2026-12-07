@@ -113,6 +113,8 @@
       '<div class="field"><label for="area_responsable">Área responsable</label><input id="area_responsable" name="area_responsable" value="' + esc(v.area_responsable || "") + '"></div>' +
       '<div class="field"><label for="instructor">Instructor o responsable</label><input id="instructor" name="instructor" value="' + esc(v.instructor || "") + '"></div>' +
       '<div class="field"><label for="horas">Número de horas de capacitación</label><input id="horas" name="horas" type="number" step="0.5" min="0.5" max="500" required value="' + esc(v.horas) + '"></div>' +
+      '<div class="ia-box span2"><div class="ia-box-t">' + L.iconIA + '<div><b>Redactar con IA</b><p>Con el nombre del curso, la IA propone la descripción, el objetivo y el temario. Usted los revisa y corrige antes de guardar.</p></div></div>' +
+        '<div class="ia-box-f"><input name="ia_indicaciones" maxlength="1500" placeholder="Indicaciones opcionales: público, enfoque, procedimientos internos…" aria-label="Indicaciones para la IA"><button type="button" class="btn ia" data-act="ia-datos">' + L.iconIA + ' Redactar con IA</button></div></div>' +
       '<div class="field span2"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion">' + esc(v.descripcion || "") + "</textarea></div>" +
       '<div class="field span2"><label for="objetivo">Objetivo de aprendizaje</label><textarea id="objetivo" name="objetivo" style="min-height:80px">' + esc(v.objetivo || "") + "</textarea></div>" +
       '<div class="field span2"><label for="temario">Temario <span class="hint">· un tema por línea; se imprime en el certificado</span></label><textarea id="temario" name="temario">' + esc(v.temario || "") + "</textarea></div>" +
@@ -133,7 +135,8 @@
       '<div class="field"><label for="eval_tiempo_min">Tiempo de evaluación (minutos) <span class="hint">· 0 = sin límite</span></label><input id="eval_tiempo_min" name="eval_tiempo_min" type="number" min="0" max="600" value="' + esc(v.eval_tiempo_min) + '"></div>' +
       '<div class="field"><label for="eval_mostrar">Al terminar, mostrar</label><select id="eval_mostrar" name="eval_mostrar">' + opt("incorrectas", "Qué preguntas acertó y cuáles no", v.eval_mostrar) + opt("todas", "También las respuestas correctas", v.eval_mostrar) + opt("ninguna", "Solo la nota", v.eval_mostrar) + "</select></div>" +
       '<div class="field" style="align-self:end">' + chk("eval_aleatoria", v.eval_aleatoria, "Aleatorizar preguntas y opciones") + chk("exigir_modulos", v.exigir_modulos, "Exigir completar las etapas antes de evaluar") + "</div></div></fieldset>" +
-      (c ? "" : '<label class="check" style="margin-bottom:1.2rem"><input type="checkbox" name="crear_etapas" checked> Crear la estructura sugerida (Introducción, Desarrollo del contenido, Refuerzo del aprendizaje). La evaluación y la certificación se agregan automáticamente.</label>') +
+      (c ? "" : '<label class="check" style="margin-bottom:1.2rem"><input type="checkbox" name="crear_etapas" checked> Crear la estructura sugerida (Introducción, Desarrollo del contenido, Refuerzo del aprendizaje). La evaluación y la certificación se agregan automáticamente.</label>' +
+        '<label class="check" style="margin-bottom:1.2rem"><input type="checkbox" name="ia_auto" checked> Al crear, abrir el asistente de IA para redactar las etapas, la evaluación final y el material de apoyo (podrá revisarlo antes de guardar).</label>') +
       '<div class="row"><button class="btn gold" type="submit">' + (c ? "Guardar cambios" : "Crear curso") + '</button><a class="btn ghost" href="#' + (c ? "/admin/curso/" + c.id : "/admin/cursos") + '">Cancelar</a></div></form>';
   }
   R("/admin/curso/nuevo", async function (q) {
@@ -154,6 +157,7 @@
       curso.portada_url = (await L.upload(d.portada[0], "portadas")).url;
     }
     var r = await api("api_guardar_curso", { id: d.id ? +d.id : null, curso: curso, crear_etapas: !!d.crear_etapas });
+    if (!d.id && d.ia_auto) { L.flash("Curso creado. El asistente de IA está redactando el borrador."); return go("/admin/curso/" + r.id + "/ia?auto=1"); }
     L.flash(d.id ? "Curso actualizado." : "Curso creado. Ahora cargue los contenidos de cada etapa, la evaluación y asigne participantes.");
     go("/admin/curso/" + r.id);
   };
@@ -185,12 +189,16 @@
     var tipos = [["introduccion", "Introducción"], ["desarrollo", "Desarrollo del contenido"], ["refuerzo", "Refuerzo del aprendizaje"], ["otro", "Otra"]];
     return '<div class="grid g2"><div class="field"><label>Título de la etapa</label><input name="titulo" required value="' + esc(m ? m.titulo : "") + '" placeholder="Ej. Desarrollo del contenido"></div>' +
       '<div class="field"><label>Tipo de etapa</label><select name="tipo">' + tipos.map(function (t) { return opt(t[0], t[1], m ? m.tipo : "desarrollo"); }).join("") + "</select></div>" +
-      '<div class="field span2"><label>Contenido <span class="hint">· «## » para subtítulos, «- » para listas, **texto** para negrita</span></label><textarea name="contenido" style="min-height:160px">' + esc(m ? m.contenido || "" : "") + "</textarea></div>" +
+      '<div class="field span2"><div class="row between"><label>Contenido <span class="hint">· «## » para subtítulos, «- » para listas, **texto** para negrita</span></label><button type="button" class="btn sm ia" data-act="ia-etapa">' + L.iconIA + ' Redactar con IA</button></div><textarea name="contenido" style="min-height:160px">' + esc(m ? m.contenido || "" : "") + "</textarea></div>" +
       '<div class="field span2"><label>Preguntas de reflexión <span class="hint">· una por línea (opcional)</span></label><textarea name="preguntas_reflexion" style="min-height:70px">' + esc(m ? m.preguntas_reflexion || "" : "") + "</textarea></div>" +
       '<label class="check span2" style="margin-bottom:1rem"><input type="checkbox" name="obligatorio"' + (!m || m.obligatorio ? " checked" : "") + "> Etapa obligatoria para habilitar la evaluación</label></div>";
   }
+  function iaBanner(c) {
+    return '<div class="ia-banner"><div class="ia-box-t">' + L.iconIA + '<div><b>Complete el curso con IA</b><p>Redacta la descripción, el contenido de cada etapa, la evaluación final y una lista de libros, documentos, normas, publicaciones y videos de apoyo con enlaces comprobados. Todo queda editable antes de guardar.</p></div></div>' +
+      '<a class="btn ia" href="#/admin/curso/' + c.id + '/ia">' + L.iconIA + " Abrir asistente</a></div>";
+  }
   function tabContenido(c, post) {
-    return '<p class="muted small">Las etapas se muestran al colaborador en este orden. Después de la última se habilitan automáticamente la <b>evaluación final</b> y la <b>certificación</b>.</p>' +
+    return iaBanner(c) + '<p class="muted small">Las etapas se muestran al colaborador en este orden. Después de la última se habilitan automáticamente la <b>evaluación final</b> y la <b>certificación</b>.</p>' +
       c.modulos.map(function (m, i) {
         var mats = m.materiales.map(function (ma, k) {
           return '<li><span class="ic">' + icon(ma.tipo) + '</span><span class="grow"><b>' + esc(ma.titulo) + '</b> <span class="small muted">· ' + L.KIND[ma.tipo] + (ma.tamano ? " · " + L.tam(ma.tamano) : "") + "</span></span>" +
@@ -254,7 +262,7 @@
   });
   function tabEvaluacion(c, post) {
     return '<div class="row between" style="margin-bottom:1rem"><p class="muted small" style="margin:0;max-width:60ch">Cada intento toma ' + c.eval_num_preguntas + " preguntas " + (c.eval_aleatoria ? "al azar del banco" : "en el orden del banco") + ". Cada pregunta vale " + String(Math.round(1000 / c.eval_num_preguntas) / 10).replace(".", ",") + ' puntos. Configure intentos, tiempo y retroalimentación en <a href="#/admin/curso/' + c.id + '/editar">Editar datos</a>.</p>' +
-      '<div class="toolbar"><button class="btn sm ghost" data-act="plantilla-preguntas">' + icon("descargar") + ' Plantilla Excel</button><form data-form="importar-preguntas" class="row" style="gap:.4rem"><input type="file" name="archivo" accept=".xlsx" required style="max-width:210px" aria-label="Archivo Excel de preguntas"><button class="btn sm" type="submit">Importar preguntas</button></form></div></div>' +
+      '<div class="toolbar"><a class="btn sm ia" href="#/admin/curso/' + c.id + '/ia?solo=evaluacion">' + L.iconIA + ' Generar preguntas con IA</a><button class="btn sm ghost" data-act="plantilla-preguntas">' + icon("descargar") + ' Plantilla Excel</button><form data-form="importar-preguntas" class="row" style="gap:.4rem"><input type="file" name="archivo" accept=".xlsx" required style="max-width:210px" aria-label="Archivo Excel de preguntas"><button class="btn sm" type="submit">Importar preguntas</button></form></div></div>' +
       '<div class="qlist">' + (c.preguntas.map(function (q, i) {
         return '<div class="qitem ' + (q.activa ? "" : "off") + '" id="pregunta-' + q.id + '"><div class="row between"><b>' + (i + 1) + ". " + esc(q.texto) + '</b><span class="row" style="gap:.3rem">' + (q.valida ? "" : tag("reprobado", "Revisar opciones")) + (q.activa ? "" : tag("oculto", "Inactiva")) +
           tag("", { unica: "Una respuesta", multiple: "Varias respuestas", vf: "Verdadero/Falso" }[q.tipo]) + '</span></div><ol type="A">' + q.opciones.map(function (o) { return '<li class="' + (o.correcta ? "ok" : "") + '">' + esc(o.texto) + (o.correcta ? " ✓" : "") + "</li>"; }).join("") + "</ol>" +
