@@ -127,5 +127,5 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  global.XLSX = { write: write, read: read, download: download };
+  global.XLSX = { write: write, read: read, download: download, zip: zip };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -470,7 +470,7 @@
   R("/admin/certificados", async function (q) {
     var f = { q: q.get("q") || "", estado: q.get("estado") || "", curso: q.get("curso") || "", desde: q.get("desde") || "", hasta: q.get("hasta") || "" };
     var d = await api("api_certificados", f); L._certs = d;
-    render(shell('<div class="page-head"><div><h1>Certificados emitidos</h1><p>Consulte, verifique, descargue y, cuando corresponda, anule certificados.</p></div><button class="btn ghost" data-act="certs-xlsx">' + icon("descargar") + " Exportar a Excel</button></div>" +
+    render(shell('<div class="page-head"><div><h1>Certificados emitidos</h1><p>Consulte, verifique, descargue y, cuando corresponda, anule certificados.</p></div><div class="toolbar">' + L.botonZip() + '<button class="btn ghost" data-act="certs-xlsx">' + icon("descargar") + " Exportar a Excel</button></div></div>" +
       '<form class="filters" data-form="certs-filtros"><div class="field grow"><label for="q">Buscar</label><input id="q" type="search" name="q" value="' + esc(f.q) + '" placeholder="Número, código, cédula, nombre o curso"></div>' +
       '<div class="field"><label for="curso">Curso</label><select id="curso" name="curso"><option value="">Todos</option>' + d.cursos.map(function (c) { return opt(c.id, c.titulo, f.curso); }).join("") + "</select></div>" +
       '<div class="field"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>' + opt("vigente", "Vigentes", f.estado) + opt("anulado", "Anulados", f.estado) + "</select></div>" +
