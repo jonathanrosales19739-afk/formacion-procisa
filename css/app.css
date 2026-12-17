@@ -150,8 +150,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .stats b { font-family: var(--serif); font-size: 1.9rem; color: #fff; line-height: 1; }
 .stats span { font-size: .78rem; color: #AFC0D3; margin-top: .25rem; }
 
-.folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: -3.4rem; position: relative; z-index: 2; }
-.folder { position: relative; display: block; text-decoration: none; color: var(--ink); padding-top: 22px; }
+.folders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; margin-top: -3.4rem; position: relative; z-index: 2; }
+.folder { position: relative; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); padding-top: 22px; }
+.folder .body { flex: 1; }
 .folder .tab { position: absolute; top: 0; left: 0; height: 30px; width: 46%; background: var(--gold); border-radius: 10px 10px 0 0; padding: 6px 14px; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
 .folder .tab::after { content: ""; position: absolute; right: -22px; bottom: 0; width: 24px; height: 22px; background: var(--gold); clip-path: polygon(0 0, 0 100%, 100% 100%); }
 .folder .body { position: relative; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg); padding: 1.5rem 1.5rem 1.3rem; min-height: 230px; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
@@ -473,3 +474,6 @@ details.box > .in { padding: 0 1rem 1rem; }
 .zip-prog { border: 1px solid var(--line); border-left: 4px solid var(--gold); background: var(--white); border-radius: var(--r); padding: .9rem 1rem; margin-bottom: 1rem; }
 .zip-bar { height: 8px; background: var(--line-2); border-radius: 4px; margin-top: .7rem; overflow: hidden; }
 .zip-bar i { display: block; height: 100%; background: var(--navy); border-radius: 4px; transition: width .2s; }
+
+/* Cuatro carpetas: dos por fila en pantallas medianas */
+@media (max-width: 1180px) and (min-width: 1021px) { .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
