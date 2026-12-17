@@ -57,6 +57,7 @@
     escudo: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',
     alerta: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
     carpeta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    legal: '<path d="M12 3.5v16.5M7.5 20.5h9M5 6.5h14M8.5 5.2 12 3.5l3.5 1.7"/><path d="M5 6.5 2.5 12.5a2.6 2.6 0 0 0 5 0z"/><path d="M19 6.5l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
     calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
   };
   ICONS.pdf = ICONS.word = ICONS.ppt = ICONS.otro = ICONS.doc;
@@ -210,7 +211,7 @@
   function authLayout(form) {
     return '<div class="auth"><section class="art"><div style="position:relative;z-index:1"><div class="k">PLATAFORMA DE FORMACIÓN</div><h1>Grupo Carso –<br>PROCISA Ecuador</h1>' +
       "<p>Aprende, desarrolla tus competencias y fortalece nuestra cultura organizacional.</p></div>" +
-      '<div class="three"><div>' + icon("personas") + " Recursos Humanos</div><div>" + icon("casco") + " Seguridad y Medio Ambiente</div><div>" + icon("calidad") + " Calidad</div></div></section>" +
+      '<div class="three"><div>' + icon("personas") + " Recursos Humanos</div><div>" + icon("casco") + " Seguridad Industrial y Medio Ambiente</div><div>" + icon("calidad") + " Calidad</div><div>" + icon("legal") + " Legal</div></div></section>" +
       '<section class="panel"><div style="width:100%;max-width:380px"><img class="auth-logo" src="img/brand/logo_procisa.png" alt="Carso · PROCISA Ecuador S.A.">' + flashes() + form + "</div></section></div>";
   }
   LMS.route("/ingresar", async function () {
@@ -294,7 +295,7 @@
       '<div class="stats" aria-label="Mi resumen"><div><b>' + cs.length + "</b><span>Cursos asignados</span></div><div><b>" + pend.length + "</b><span>Por completar</span></div><div><b>" + ap.length + "</b><span>Aprobados</span></div><div><b>" + num(hrs) + "</b><span>Horas certificadas</span></div></div></div></section>" +
       '<main class="wrap">' + flashes() + '<div class="folders">' + folders + "</div>" +
       (pend.length ? '<div class="section-title"><h2>Continúe donde se quedó</h2><a href="#/perfil">Ver todas mis capacitaciones</a></div><div class="courses">' + pend.slice(0, 4).map(courseCard).join("") + "</div>"
-        : (!cs.length ? '<div class="card" style="margin-top:2rem"><h3>Todavía no tiene cursos asignados</h3><p class="muted" style="margin:0">Cuando Talento Humano, Seguridad o Calidad le asignen una capacitación, aparecerá en la carpeta correspondiente.</p></div>' : "")) +
+        : (!cs.length ? '<div class="card" style="margin-top:2rem"><h3>Todavía no tiene cursos asignados</h3><p class="muted" style="margin:0">Cuando Talento Humano, Seguridad Industrial, Calidad o Legal le asignen una capacitación, aparecerá en la carpeta correspondiente.</p></div>' : "")) +
       '</main><footer class="foot"><img src="img/brand/logo_procisa.png" alt="Carso · PROCISA Ecuador S.A." style="height:34px;width:auto;display:block;margin:0 auto .6rem">Plataforma de Formación Grupo Carso</footer>', { full: true }));
   });
 
