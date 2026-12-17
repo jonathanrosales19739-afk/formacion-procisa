@@ -469,3 +469,7 @@ details.box > .in { padding: 0 1rem 1rem; }
 .btn.gold .ia-ic { color: #fff; }
 .ia-q .ia-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem 1rem; }
 @media (max-width: 760px) { .ia-q .ia-opts { grid-template-columns: 1fr; } }
+/* ---------- Descarga masiva de certificados ---------- */
+.zip-prog { border: 1px solid var(--line); border-left: 4px solid var(--gold); background: var(--white); border-radius: var(--r); padding: .9rem 1rem; margin-bottom: 1rem; }
+.zip-bar { height: 8px; background: var(--line-2); border-radius: 4px; margin-top: .7rem; overflow: hidden; }
+.zip-bar i { display: block; height: 100%; background: var(--navy); border-radius: 4px; transition: width .2s; }
